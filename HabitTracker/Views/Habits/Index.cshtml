@@ -1,0 +1,68 @@
+@model List<HabitCardViewModel>
+@{
+    bool archived = ViewBag.Archived;
+    ViewData["Title"] = archived ? "Archived habits" : "My habits";
+}
+<div class="page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h1 class="mb-0">@ViewData["Title"]</h1>
+        <div class="d-flex gap-2">
+            @if (archived)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index">Active habits</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-archived="true">Archived</a>
+                <a class="create-link" asp-action="Create">+ New habit</a>
+            }
+        </div>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mt-3 mb-0">@(archived ? "No archived habits." : "No habits yet.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Habit</th>
+                        <th>Category</th>
+                        <th>Points</th>
+                        <th>Streak</th>
+                        <th>Best</th>
+                        <th>Last 30 days</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@h.Id">@h.Name</a></td>
+                            <td><span class="badge-cat" style="--cat:@h.Color">@h.Category</span></td>
+                            <td>@h.Points</td>
+                            <td>@h.CurrentStreak</td>
+                            <td>@h.BestStreak</td>
+                            <td style="min-width:140px">
+                                <div class="progress rate"><div class="progress-bar" style="width:@h.Rate30%"></div></div>
+                                <small class="text-muted">@h.Rate30%</small>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (!archived)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@h.Id">Edit</a>
+                                }
+                                <form asp-action="Archive" asp-route-id="@h.Id" asp-route-restore="@archived" method="post" class="d-inline">
+                                    <button class="btn btn-sm btn-outline-secondary">@(archived ? "Restore" : "Archive")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,15 @@
+@model HabitFormViewModel
+@{
+    ViewData["Title"] = "New habit";
+}
+<div class="page form-page">
+    <h1>New habit</h1>
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary ms-1">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

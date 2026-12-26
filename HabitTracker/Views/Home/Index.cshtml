@@ -1,0 +1,82 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Today";
+}
+<div class="hero mb-4">
+    <h1>Hi, @Model.Name.Split(' ')[0]</h1>
+    <p>@DateTime.Today.ToString("dddd, d MMMM") &middot; @Model.DoneToday of @Model.TotalHabits habits done today</p>
+    <div class="progress hero-progress mt-3">
+        <div class="progress-bar" style="width:@(Model.TotalHabits == 0 ? 0 : 100 * Model.DoneToday / Model.TotalHabits)%"></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.Balance</div><div class="stat-label">Points to spend</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.PointsThisWeek</div><div class="stat-label">Points this week</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.BestStreak</div><div class="stat-label">Longest running streak</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.DoneToday/@Model.TotalHabits</div><div class="stat-label">Done today</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Today's habits</h2>
+            <a class="create-link" asp-controller="Habits" asp-action="Create">+ New habit</a>
+        </div>
+        @if (Model.Habits.Count == 0)
+        {
+            <div class="page text-center text-muted">No habits yet. Add your first one to start collecting points.</div>
+        }
+        @foreach (var h in Model.Habits)
+        {
+            <div class="habit-row @(h.DoneToday ? "done" : "")" style="--cat:@h.Color">
+                <div class="flex-grow-1">
+                    <a asp-controller="Habits" asp-action="Details" asp-route-id="@h.Id" class="habit-name">@h.Name</a>
+                    <div class="habit-meta">
+                        <span class="badge-cat">@h.Category</span>
+                        <span>@h.Points pts</span>
+                        <span>@(h.CurrentStreak == 1 ? "1 day streak" : $"{h.CurrentStreak} days streak")</span>
+                    </div>
+                    <partial name="_WeekDots" model="h.LastSevenDays" />
+                </div>
+                <div class="d-flex flex-column gap-1 align-items-end">
+                    @if (h.DoneToday)
+                    {
+                        <span class="done-label">Done ✓</span>
+                        <form asp-controller="Habits" asp-action="Undo" asp-route-id="@h.Id" method="post">
+                            <button class="btn btn-link btn-sm p-0 text-muted">Undo</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-controller="Habits" asp-action="Check" asp-route-id="@h.Id" method="post">
+                            <button class="btn btn-primary btn-sm">Check in</button>
+                        </form>
+                        @if (!h.DoneYesterday && h.StartDate < DateTime.Today)
+                        {
+                            <form asp-controller="Habits" asp-action="Check" asp-route-id="@h.Id" asp-route-yesterday="true" method="post">
+                                <button class="btn btn-link btn-sm p-0 text-muted">I did it yesterday</button>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5 mb-2">Last 7 days</h2>
+        <div class="page">
+            <div class="bars">
+                @foreach (var d in Model.Week)
+                {
+                    <div class="bar-col">
+                        <div class="bar-count">@d.Count</div>
+                        <div class="bar"><div class="bar-fill" style="height:@d.Percent%"></div></div>
+                        <div class="bar-label">@d.Label</div>
+                    </div>
+                }
+            </div>
+            <p class="text-muted small mb-0 mt-3">Check-ins per day out of @Model.TotalHabits habits.</p>
+        </div>
+    </div>
+</div>

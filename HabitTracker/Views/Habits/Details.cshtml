@@ -1,0 +1,53 @@
+@model HabitDetailsViewModel
+@{
+    var h = Model.Habit;
+    ViewData["Title"] = h.Name;
+}
+<div class="page">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <span class="badge-cat" style="--cat:@h.Color">@h.Category</span>
+            <h1 class="mt-2 mb-1">@h.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(h.Description))
+            {
+                <p class="text-muted mb-0">@h.Description</p>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            @if (!h.IsArchived)
+            {
+                @if (h.DoneToday)
+                {
+                    <form asp-action="Undo" asp-route-id="@h.Id" asp-route-returnTo="details" method="post">
+                        <button class="btn btn-outline-secondary">Undo today</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Check" asp-route-id="@h.Id" asp-route-returnTo="details" method="post">
+                        <button class="btn btn-primary">Check in today</button>
+                    </form>
+                }
+                <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@h.Id">Edit</a>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3 my-3">
+        <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@h.CurrentStreak</div><div class="stat-label">Current streak</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@h.BestStreak</div><div class="stat-label">Best streak</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@h.Rate30%</div><div class="stat-label">Last 30 days</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@(h.TotalCheckIns * h.Points)</div><div class="stat-label">Points earned</div></div></div>
+    </div>
+
+    <h2 class="h5">Last 4 weeks</h2>
+    <div class="calendar">
+        @foreach (var d in Model.Days)
+        {
+            <div class="cal-day @(d.Done ? "on" : "") @(d.Day == DateTime.Today ? "today" : "")" title="@d.Day.ToString("ddd d MMM")">
+                <span>@d.Day.Day</span>
+            </div>
+        }
+    </div>
+    <p class="text-muted small mt-3 mb-0">Started on @h.StartDate.ToString("d MMMM yyyy") &middot; @h.Points points for every day</p>
+</div>
